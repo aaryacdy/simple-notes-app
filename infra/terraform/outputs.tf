@@ -1,5 +1,5 @@
 output "app_url" {
-  value = "http://${aws_instance.app.public_dns}:8080/"
+  value = "http://${aws_instance.app.public_dns}:8050/"
 }
 
 output "instance_id" {

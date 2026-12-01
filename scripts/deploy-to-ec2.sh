@@ -29,4 +29,4 @@ aws ssm get-command-invocation --region "$REGION" --command-id "$CMD_ID" --insta
 
 DNS=$(aws ec2 describe-instances --region "$REGION" --instance-ids "$INSTANCE_ID" \
   --query 'Reservations[0].Instances[0].PublicDnsName' --output text)
-echo "==> Try: curl http://$DNS:8080/"
+echo "==> Try: curl http://$DNS:8050/"

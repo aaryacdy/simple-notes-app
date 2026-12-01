@@ -77,8 +77,8 @@ resource "aws_security_group" "app" {
 
   ingress {
     description = "App from my IP"
-    from_port   = 8080
-    to_port     = 8080
+    from_port   = 8050
+    to_port     = 8050
     protocol    = "tcp"
     cidr_blocks = [var.my_ip_cidr]
   }

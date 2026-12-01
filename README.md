@@ -32,7 +32,7 @@ Errors are returned as RFC 7807 `application/problem+json`.
 
 ### Web page
 
-Open `http://localhost:8080/` (or your EC2 address). It is plain **HTML, CSS and JavaScript** in `src/main/resources/static/` (`index.html`, `app.css`, `app.js`), served by the same Spring Boot app. There is no Node.js and no build step, so it ships inside the jar and costs nothing extra on AWS. The header shows the host, database and S3 bucket the app is using, so you can see each AWS stage in the browser. `app.js` only uses `fetch()` against the API above, so it is also a good place to read how the API is called.
+Open `http://localhost:8050/` (or your EC2 address). It is plain **HTML, CSS and JavaScript** in `src/main/resources/static/` (`index.html`, `app.css`, `app.js`), served by the same Spring Boot app. There is no Node.js and no build step, so it ships inside the jar and costs nothing extra on AWS. The header shows the host, database and S3 bucket the app is using, so you can see each AWS stage in the browser. `app.js` only uses `fetch()` against the API above, so it is also a good place to read how the API is called.
 
 ## Run it on your laptop
 
@@ -42,7 +42,7 @@ Open `http://localhost:8080/` (or your EC2 address). It is plain **HTML, CSS and
 # Option 1: PostgreSQL in Docker, app from Gradle or your IDE
 docker compose up -d db
 ./gradlew bootRun
-./scripts/smoke-test.sh http://localhost:8080
+./scripts/smoke-test.sh http://localhost:8050
 
 # Option 2: everything in containers
 docker compose up --build
@@ -70,7 +70,7 @@ Requirements: JDK 25 and Docker. Gradle itself comes with the wrapper (`./gradle
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PORT` | `8080` | HTTP port |
+| `PORT` | `8050` | HTTP port |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/notes` | JDBC URL of the database |
 | `DB_USERNAME` / `DB_PASSWORD` | `notes` / `notes` | Database login |
 | `DB_POOL_SIZE` | `5` | Hikari pool size (keep small on micro DBs) |

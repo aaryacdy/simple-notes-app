@@ -39,7 +39,7 @@
       "image": "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/notes-app:latest",
       "essential": true,
       "memory": 768,
-      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "portMappings": [{ "containerPort": 8050, "protocol": "tcp" }],
       "dependsOn": [{ "containerName": "db", "condition": "HEALTHY" }],
       "environment": [
         { "name": "AWS_REGION", "value": "us-east-1" },

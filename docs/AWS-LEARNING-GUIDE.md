@@ -89,18 +89,18 @@ The app uses **PostgreSQL 18** everywhere: in Docker on your laptop, in Docker o
 # Option A: database in Docker, app from Gradle (or from your IDE)
 docker compose up -d db
 ./gradlew bootRun
-./scripts/smoke-test.sh http://localhost:8080
+./scripts/smoke-test.sh http://localhost:8050
 
 # Option B: everything in containers
 docker compose up --build
-./scripts/smoke-test.sh http://localhost:8080
+./scripts/smoke-test.sh http://localhost:8050
 docker compose down -v                    # -v also deletes the database volume
 
 # Option C: no compose at all, a throw-away PostgreSQL container started by Testcontainers
 ./gradlew bootTestRun
 ```
 
-Open **http://localhost:8080/** in your browser. That is the app's web page (plain HTML/CSS/JS in `src/main/resources/static`, no build step): you can add, edit and delete notes there. Its header shows the **host**, **database** and **S3 bucket** the app is using (the same data as `GET /api/info`). You will watch these change as you move the app onto AWS.
+Open **http://localhost:8050/** in your browser. That is the app's web page (plain HTML/CSS/JS in `src/main/resources/static`, no build step): you can add, edit and delete notes there. Its header shows the **host**, **database** and **S3 bucket** the app is using (the same data as `GET /api/info`). You will watch these change as you move the app onto AWS.
 
 ---
 
@@ -186,14 +186,14 @@ Key ideas:
 - A **security group** is a stateful firewall around one resource. Inbound rules list who may connect. Return traffic is allowed automatically.
 - A **network ACL** is a stateless firewall around a whole subnet. Leave the defaults.
 
-Create the security group for the app. It allows **only your IP**, on **port 8080 only**. There is no SSH port 22: we use Session Manager instead (Stage 5).
+Create the security group for the app. It allows **only your IP**, on **port 8050 only**. There is no SSH port 22: we use Session Manager instead (Stage 5).
 
 ```bash
 export APP_SG=$(aws ec2 create-security-group --group-name notes-app-sg \
-  --description "notes-app: 8080 from my IP" --vpc-id $VPC_ID \
+  --description "notes-app: 8050 from my IP" --vpc-id $VPC_ID \
   --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=notes-app}]' \
   --query GroupId --output text)
-aws ec2 authorize-security-group-ingress --group-id $APP_SG --protocol tcp --port 8080 --cidr $MY_IP
+aws ec2 authorize-security-group-ingress --group-id $APP_SG --protocol tcp --port 8050 --cidr $MY_IP
 echo $APP_SG
 ```
 
@@ -225,7 +225,7 @@ Optional: test uploads from your laptop now. Your CLI user's credentials are pic
 ```bash
 docker compose up -d db
 S3_BUCKET=$BUCKET AWS_REGION=us-east-1 ./gradlew bootRun
-./scripts/smoke-test.sh http://localhost:8080     # "upload" now returns a note with hasAttachment=true
+./scripts/smoke-test.sh http://localhost:8050     # "upload" now returns a note with hasAttachment=true
 ```
 
 Open the `url` from the "download link" step in a browser: that is a **pre-signed URL**. The bucket is private, but the link carries a time-limited signature.
@@ -343,10 +343,10 @@ It builds, uploads the jar to S3, and uses **SSM Run Command** to run `deploy.sh
 ```bash
 DNS=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID \
   --query 'Reservations[0].Instances[0].PublicDnsName' --output text)
-./scripts/smoke-test.sh http://$DNS:8080
+./scripts/smoke-test.sh http://$DNS:8050
 ```
 
-Open `http://<DNS>:8080/` in your browser: the web page is now served from EC2. Its header shows the EC2 host name and `PostgreSQL 18.x` (the container on the instance). File uploads are greyed out for now: Stage 6 turns them on.
+Open `http://<DNS>:8050/` in your browser: the web page is now served from EC2. Its header shows the EC2 host name and `PostgreSQL 18.x` (the container on the instance). File uploads are greyed out for now: Stage 6 turns them on.
 
 On the instance you can see the service like any Linux service:
 ```bash
@@ -383,7 +383,7 @@ aws ssm get-parameters-by-path --path /notes-app --query 'Parameters[].[Name,Val
 aws ssm send-command --instance-ids $INSTANCE_ID --document-name AWS-RunShellScript \
   --parameters 'commands=["sudo systemctl restart notes-app"]'
 
-./scripts/smoke-test.sh http://$DNS:8080     # upload works now, using the instance role
+./scripts/smoke-test.sh http://$DNS:8050     # upload works now, using the instance role
 # or reload the web page: "Attach file" is enabled; the file goes to S3, "Download" opens a pre-signed S3 link
 aws s3 ls s3://$BUCKET/notes/ --recursive
 ```
@@ -460,7 +460,7 @@ aws ssm put-parameter --name /notes-app/LOGGING_LEVEL_ORG_HIBERNATE_SQL --type S
 
 aws ssm send-command --instance-ids $INSTANCE_ID --document-name AWS-RunShellScript \
   --parameters 'commands=["sudo systemctl restart notes-app"]'
-./scripts/smoke-test.sh http://$DNS:8080
+./scripts/smoke-test.sh http://$DNS:8050
 ```
 
 The web page header (and `/api/info`) now shows the RDS PostgreSQL version. On first start against the empty RDS database, **Flyway** ran `V1__create_notes.sql` (look for `Migrating schema` in the log). The notes you made in the local container are not copied over: this is a new database.
@@ -689,7 +689,7 @@ ENI=$(aws ecs describe-tasks --cluster notes --tasks $TASK_ARN \
 TASK_IP=$(aws ec2 describe-network-interfaces --network-interface-ids $ENI \
   --query 'NetworkInterfaces[0].Association.PublicIp' --output text)
 
-./scripts/smoke-test.sh http://$TASK_IP:8080     # "host" is now a container id
+./scripts/smoke-test.sh http://$TASK_IP:8050     # "host" is now a container id
 aws logs tail /notes-app/ecs --since 10m
 
 aws ecs stop-task --cluster notes --task $TASK_ARN     # don't forget!
@@ -780,7 +780,7 @@ When you've finished with AWS completely, also delete your CLI access keys (IAM 
 
 | Symptom | Likely cause and fix |
 |---|---|
-| `curl` to port 8080 times out | Security group allows a different IP (your IP changed: update `MY_IP` and the rule), instance is stopped, or the app is not started yet. |
+| `curl` to port 8050 times out | Security group allows a different IP (your IP changed: update `MY_IP` and the rule), instance is stopped, or the app is not started yet. |
 | `deploy.sh: No such file` | User data hasn't finished. Check `/var/log/cloud-init-output.log`. |
 | Session Manager says the instance is not connected | The instance profile is missing `AmazonSSMManagedInstanceCore`, or the instance was just started. Wait 2 minutes. |
 | Upload returns 503 | `S3_BUCKET` is not set: put the parameter and restart. |

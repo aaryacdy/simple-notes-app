@@ -18,10 +18,10 @@ JDK 25 and Docker are required.
 ./gradlew test --tests 'com.example.notes.NoteApiTest.crudFlow'    # one test method
 ./gradlew bootJar                   # -> build/libs/notes-app.jar (the name deploy scripts expect)
 
-docker compose up -d db && ./gradlew bootRun     # app on :8080, database in Docker
+docker compose up -d db && ./gradlew bootRun     # app on :8050, database in Docker
 docker compose up --build                        # app + database in containers
 ./gradlew bootTestRun                            # app with a throw-away Testcontainers database
-./scripts/smoke-test.sh http://localhost:8080
+./scripts/smoke-test.sh http://localhost:8050
 ./scripts/deploy-to-ec2.sh                       # builds, uploads to S3 and restarts a real EC2 instance via SSM
 ```
 

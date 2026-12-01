@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Exercises the API. Usage: ./scripts/smoke-test.sh http://localhost:8080
+# Exercises the API. Usage: ./scripts/smoke-test.sh http://localhost:8050
 set -euo pipefail
-BASE="${1:-http://localhost:8080}"
+BASE="${1:-http://localhost:8050}"
 
 echo "--- info";   curl -sf "$BASE/api/info"; echo
 echo "--- health"; curl -sf "$BASE/actuator/health"; echo

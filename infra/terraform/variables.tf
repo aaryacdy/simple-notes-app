@@ -9,7 +9,7 @@ variable "project" {
 }
 
 variable "my_ip_cidr" {
-  description = "Your public IP with /32, e.g. 203.0.113.10/32 (curl https://checkip.amazonaws.com). Only this IP can reach port 8080."
+  description = "Your public IP with /32, e.g. 203.0.113.10/32 (curl https://checkip.amazonaws.com). Only this IP can reach port 8050."
   type        = string
 }
 

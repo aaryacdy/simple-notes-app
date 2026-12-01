@@ -79,7 +79,7 @@ systemctl daemon-reload
 systemctl enable notes-app
 systemctl restart notes-app
 for i in $(seq 1 60); do
-  if curl -sf http://localhost:8080/actuator/health >/dev/null; then
+  if curl -sf http://localhost:8050/actuator/health >/dev/null; then
     echo "Deployed and healthy"; exit 0
   fi
   sleep 2
