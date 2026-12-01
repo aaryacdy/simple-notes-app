@@ -11,7 +11,7 @@ services:
     # without fiddling with group IDs. Never run a shared/real Jenkins like this.
     user: root
     ports:
-      - "8050:8050"
+      - "127.0.0.1:8080:8080"
     environment:
       # Testcontainers starts PostgreSQL on Docker Desktop, outside this container;
       # this tells it where to reach the mapped ports.
