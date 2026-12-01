@@ -1,0 +1,27 @@
+# Local Jenkins for learning CI/CD with this repo.
+#   cd jenkins && docker compose up -d --build
+#   open http://localhost:8080
+# Full walkthrough: docs/JENKINS-SETUP.md
+services:
+  jenkins:
+    build: .
+    image: notes-jenkins:local
+    container_name: notes-jenkins
+    # Local learning only: root lets the pipeline use the mounted Docker socket
+    # without fiddling with group IDs. Never run a shared/real Jenkins like this.
+    user: root
+    ports:
+      - "8050:8050"
+    environment:
+      # Testcontainers starts PostgreSQL on Docker Desktop, outside this container;
+      # this tells it where to reach the mapped ports.
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    volumes:
+      - jenkins_home:/var/jenkins_home      # jobs, builds, credentials survive restarts
+      - gradle_cache:/root/.gradle          # dependency cache: builds after the first are fast
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
+  gradle_cache:

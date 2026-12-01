@@ -1,0 +1,8 @@
+workflow-aggregator
+git
+github
+github-branch-source
+junit
+timestamper
+credentials-binding
+pipeline-graph-view

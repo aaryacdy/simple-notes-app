@@ -83,6 +83,16 @@ Requirements: JDK 25 and Docker. Gradle itself comes with the wrapper (`./gradle
 
 There are **no AWS access keys** in the app. The AWS SDK uses the default credentials chain: the EC2 instance role, the ECS task role, or `~/.aws` on your laptop.
 
+## CI/CD with Jenkins (local)
+
+`jenkins/` holds a Docker setup for a local Jenkins that builds this repo from GitHub using the root `Jenkinsfile`:
+
+```bash
+cd jenkins && docker compose up -d --build   # then open http://localhost:8080
+```
+
+Step-by-step (GitHub token, multibranch job, webhook): [docs/JENKINS-SETUP.md](docs/JENKINS-SETUP.md).
+
 ## Project layout
 
 ```

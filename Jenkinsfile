@@ -9,6 +9,8 @@
 //     deploy/iam/github-deploy-policy.json lists permissions for GitHub's deploy role and is a
 //     starting point for the Jenkins identity.
 // Plugins: Pipeline, Git, JUnit and Timestamper (all in Jenkins' "suggested plugins").
+//
+// Local setup with everything above except AWS: jenkins/docker-compose.yml, see docs/JENKINS-SETUP.md.
 
 pipeline {
     agent any
@@ -52,6 +54,15 @@ pipeline {
                 success {
                     archiveArtifacts artifacts: 'build/libs/notes-app.jar', fingerprint: true
                 }
+            }
+        }
+
+        stage('Docker image') {
+            // Only on main, and only in a Multibranch Pipeline job (that's where `branch` works).
+            // Proves the Dockerfile still builds; nothing is pushed anywhere.
+            when { branch 'main' }
+            steps {
+                sh 'docker build -t notes-app:${BUILD_NUMBER} -t notes-app:latest .'
             }
         }
 
