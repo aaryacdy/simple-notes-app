@@ -1,0 +1,47 @@
+# Local playground: PostgreSQL 18 + the app, the same shape as EC2 + RDS on AWS.
+#   docker compose up -d db      # just the database, then run the app from your IDE / ./gradlew bootRun
+#   docker compose up --build    # database + app in containers
+services:
+  db:
+    image: public.ecr.aws/docker/library/postgres:18-alpine
+    environment:
+      POSTGRES_DB: notes
+      POSTGRES_USER: aaryachaudhary
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localdev}
+    #      POSTGRES_PASSWORD:
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/18/docker, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8050:8050"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/notes
+      DB_USERNAME: aaryachaudhary
+      DB_PASSWORD: ${DB_PASSWORD:-localdev}
+      #      DB_PASSWORD:
+      # Optional: test real S3 uploads from your laptop. Needs a bucket and your
+      # AWS credentials; uncomment the lines below and the volume mount.
+      # S3_BUCKET: your-bucket-name
+      # AWS_REGION: us-east-1
+      # AWS_PROFILE: default
+    # volumes:
+    #   - ~/.aws:/home/app/.aws:ro
+    mem_limit: 512m
+
+volumes:
+  pgdata:
+
+#      test: ["CMD-SHELL", "pg_isready -U notes -d notes"]

@@ -1,0 +1,57 @@
+# Every setting can be overridden with an environment variable (DB_URL -> ${DB_URL}).
+# Defaults match docker-compose.yml and the PostgreSQL container that user-data.sh starts on EC2,
+# so the app works out of the box in both places.
+
+server:
+  port: ${PORT:8050}
+  shutdown: graceful
+
+spring:
+  application:
+    name: notes-app
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/notes}
+    username: ${DB_USERNAME:aaryachaudhary}
+    password: ${DB_PASSWORD:localdev}
+    hikari:
+      # Small pool: db.t4g.micro has little memory and few connections.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: 1
+  flyway:
+    # Flyway creates/updates the schema from src/main/resources/db/migration at start-up.
+    enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Hibernate only checks that entities match the tables Flyway created.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_SIZE:5MB}
+      max-request-size: ${MAX_UPLOAD_SIZE:5MB}
+
+app:
+  # Leave empty to disable uploads. Set to your bucket name to enable them.
+  s3:
+    bucket: ${S3_BUCKET:}
+    region: ${AWS_REGION:us-east-1}
+    presign-minutes: ${S3_PRESIGN_MINUTES:10}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: ${HEALTH_DETAILS:always}
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.example.notes: ${APP_LOG_LEVEL:INFO}

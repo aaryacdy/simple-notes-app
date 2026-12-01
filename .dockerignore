@@ -1,0 +1,9 @@
+build/
+.gradle/
+.git/
+.github/
+.idea/
+*.iml
+infra/
+docs/
+deploy/

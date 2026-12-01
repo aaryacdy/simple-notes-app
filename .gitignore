@@ -1,0 +1,12 @@
+build/
+.gradle/
+.idea/
+*.iml
+.vscode/
+.env
+!gradle/wrapper/gradle-wrapper.jar
+*.log
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+infra/terraform/terraform.tfvars
+infra/terraform/.terraform.lock.hcl

@@ -1,0 +1,28 @@
+# Runs on every push and pull request. Free for public repos; private repos get
+# 2,000 free minutes a month on GitHub-hosted runners. No AWS access, so no AWS cost.
+# Tests start PostgreSQL with Testcontainers (Docker is pre-installed on ubuntu runners).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5   # caches Gradle and validates the wrapper
+      - name: Build and test
+        run: ./gradlew build
+      - name: Keep the jar for 3 days
+        uses: actions/upload-artifact@v5
+        with:
+          name: notes-app-jar
+          path: build/libs/notes-app.jar
+          retention-days: 3

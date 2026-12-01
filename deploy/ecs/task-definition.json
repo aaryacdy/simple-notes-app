@@ -1,0 +1,60 @@
+{
+  "family": "notes-app",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/notes-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/notes-ecs-task-role",
+  "containerDefinitions": [
+    {
+      "name": "db",
+      "image": "public.ecr.aws/docker/library/postgres:18-alpine",
+      "essential": true,
+      "memoryReservation": 192,
+      "environment": [
+        { "name": "POSTGRES_DB", "value": "notes" },
+        { "name": "POSTGRES_USER", "value": "notes" },
+        { "name": "POSTGRES_PASSWORD", "value": "notes" }
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "pg_isready -U notes -d notes"],
+        "interval": 5,
+        "timeout": 3,
+        "retries": 10,
+        "startPeriod": 10
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/notes-app/ecs",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "db"
+        }
+      }
+    },
+    {
+      "name": "app",
+      "image": "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/notes-app:latest",
+      "essential": true,
+      "memory": 768,
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "dependsOn": [{ "containerName": "db", "condition": "HEALTHY" }],
+      "environment": [
+        { "name": "AWS_REGION", "value": "us-east-1" },
+        { "name": "S3_BUCKET", "value": "BUCKET_NAME" },
+        { "name": "DB_URL", "value": "jdbc:postgresql://localhost:5432/notes" }
+      ],
+      "secrets": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/notes-app/ecs",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "app"
+        }
+      }
+    }
+  ]
+}
