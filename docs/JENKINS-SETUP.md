@@ -15,7 +15,7 @@ docker compose up -d --build        # first build takes a few minutes (plugins d
 docker exec notes-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-Open http://localhost:8080, paste the password, then:
+Open http://localahost:8080, paste the password, then:
 
 - **Customize Jenkins → Install suggested plugins** (the ones this pipeline needs are already baked in).
 - Create your admin user. Keep the Jenkins URL as `http://localhost:8080/`.

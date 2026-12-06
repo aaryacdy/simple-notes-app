@@ -5,12 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Notes</title>
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="fx.css">
 </head>
 <body>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
   <!-- Plain HTML + CSS + JavaScript, served by Spring Boot from src/main/resources/static.
        No Node, no build step: it ships inside the same jar and costs nothing extra on AWS. -->
   <header class="top">
-    <h1>Notes</h1>
+    <nav class="nav" aria-label="Pages"><a href="/" class="active">Notes</a><a href="/tasks.html">Tasks</a></nav>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✎</div>
+      <div>
+        <h1>Notes</h1>
+        <p class="tagline">Capture ideas. Learn the cloud.</p>
+      </div>
+    </div>
     <dl class="info" id="info" aria-live="polite">
       <div><dt>Host</dt><dd id="info-host">…</dd></div>
       <div><dt>Database</dt><dd id="info-db">…</dd></div>
@@ -28,6 +37,10 @@
         <input id="title" maxlength="200" required placeholder="What did you learn today?">
         <label for="content">Content</label>
         <textarea id="content" rows="4" maxlength="5000" placeholder="Optional details"></textarea>
+        <div class="field-foot muted">
+          <span class="hint"><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to save</span>
+          <span class="counter" id="counter">0 / 5000</span>
+        </div>
         <div class="row">
           <button type="submit" id="save-btn">Add note</button>
           <button type="button" id="cancel-btn" class="secondary" hidden>Cancel</button>
@@ -48,7 +61,7 @@
       </div>
       <p id="upload-hint" class="muted" hidden>File uploads are off until the app has an S3 bucket (set S3_BUCKET, Stage 6 of the guide).</p>
       <ul id="notes" class="notes"></ul>
-      <p id="empty" class="muted" hidden>No notes yet. Add your first one above.</p>
+      <p id="empty" class="muted" hidden>📝 No notes yet. Add your first one above.</p>
     </section>
   </main>
 
@@ -78,5 +91,15 @@
   </footer>
 
   <script src="app.js"></script>
+  <script>
+    // Cards glow where the pointer is (purely decorative).
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest && e.target.closest(".card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      card.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  </script>
 </body>
 </html>

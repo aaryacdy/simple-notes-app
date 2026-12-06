@@ -116,12 +116,18 @@ function startEdit(note) {
   $("form-title").textContent = "Edit note";
   $("save-btn").textContent = "Save changes";
   $("cancel-btn").hidden = false;
+  updateCounter();
   $("title").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function updateCounter() {
+  $("counter").textContent = `${$("content").value.length} / 5000`;
+}
+
 function resetForm() {
   $("note-form").reset();
+  updateCounter();
   $("note-id").value = "";
   $("form-title").textContent = "New note";
   $("save-btn").textContent = "Add note";
@@ -187,6 +193,11 @@ async function downloadAttachment(id) {
 
 $("note-form").addEventListener("submit", saveNote);
 $("cancel-btn").addEventListener("click", resetForm);
+$("content").addEventListener("input", updateCounter);
+$("note-form").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("note-form").requestSubmit();
+  if (e.key === "Escape" && !$("cancel-btn").hidden) resetForm();
+});
 $("prev").addEventListener("click", () => { page--; loadNotes(); });
 $("next").addEventListener("click", () => { page++; loadNotes(); });
 

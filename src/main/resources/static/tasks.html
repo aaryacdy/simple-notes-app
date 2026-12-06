@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="fx.css">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="top">
+    <nav class="nav" aria-label="Pages"><a href="/">Notes</a><a href="/tasks.html" class="active">Tasks</a></nav>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✓</div>
+      <div>
+        <h1>Tasks</h1>
+        <p class="tagline">Plan it. Do it. Ship it.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 id="form-title">New task</h2>
+      <form id="task-form">
+        <input type="hidden" id="task-id">
+        <label for="title">Title</label>
+        <input id="title" maxlength="200" required placeholder="What needs doing?">
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" maxlength="2000" placeholder="Optional details"></textarea>
+        <div class="grid2">
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="TODO">To do</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="DONE">Done</option>
+            </select>
+          </div>
+          <div>
+            <label for="priority">Priority</label>
+            <select id="priority">
+              <option value="LOW">Low</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="HIGH">High</option>
+            </select>
+          </div>
+          <div>
+            <label for="dueDate">Due date</label>
+            <input id="dueDate" type="date">
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" id="save-btn">Add task</button>
+          <button type="button" id="cancel-btn" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <section>
+      <div class="list-head">
+        <h2>Your tasks <span id="count"></span></h2>
+        <div class="pager">
+          <button type="button" id="prev" class="secondary small">‹ Prev</button>
+          <span id="page-label" class="muted"></span>
+          <button type="button" id="next" class="secondary small">Next ›</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Filter by status">
+        <button type="button" class="secondary small active" data-status="">All</button>
+        <button type="button" class="secondary small" data-status="TODO">To do</button>
+        <button type="button" class="secondary small" data-status="IN_PROGRESS">In progress</button>
+        <button type="button" class="secondary small" data-status="DONE">Done</button>
+      </div>
+      <ul id="tasks" class="notes" style="margin-top:14px"></ul>
+      <p id="empty" class="muted" hidden>🎯 Nothing here. Add a task above.</p>
+    </section>
+  </main>
+
+  <template id="task-template">
+    <li class="card note task">
+      <div class="note-head">
+        <h3 class="note-title"></h3>
+        <time class="muted note-time"></time>
+      </div>
+      <p class="note-content"></p>
+      <div class="badges">
+        <span class="badge b-status"></span>
+        <span class="badge b-priority"></span>
+        <span class="badge b-due" hidden></span>
+      </div>
+      <div class="row actions">
+        <button type="button" class="secondary small edit">Edit</button>
+        <button type="button" class="danger small delete">Delete</button>
+        <button type="button" class="secondary small advance">Next status</button>
+      </div>
+    </li>
+  </template>
+
+  <footer class="muted">
+    API: <a href="/api/tasks">/api/tasks</a> · <a href="/api/notes">/api/notes</a> ·
+    <a href="/actuator/health">/actuator/health</a>
+  </footer>
+
+  <script src="tasks.js"></script>
+  <script>
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest && e.target.closest(".card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+      card.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+  </script>
+</body>
+</html>
