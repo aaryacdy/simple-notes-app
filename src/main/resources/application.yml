@@ -41,6 +41,8 @@ app:
     bucket: ${S3_BUCKET:}
     region: ${AWS_REGION:us-east-1}
     presign-minutes: ${S3_PRESIGN_MINUTES:10}
+    # Leave empty for real AWS. Set e.g. http://localhost:9000 to use local MinIO (see docker-compose.yml).
+    endpoint: ${S3_ENDPOINT:}
 
 management:
   endpoints:

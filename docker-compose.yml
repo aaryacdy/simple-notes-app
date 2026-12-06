@@ -20,6 +20,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # Free local S3 for testing uploads without an AWS account:
+  #   docker compose --profile s3 up -d s3mock
+  #   S3_ENDPOINT=http://localhost:9090 S3_BUCKET=notes-local AWS_ACCESS_KEY_ID=local \
+  #     AWS_SECRET_ACCESS_KEY=local DB_USERNAME=notes DB_PASSWORD=notes ./gradlew bootRun
+  # It keeps files in memory: they disappear when the container stops.
+  s3mock:
+    profiles: ["s3"]
+    image: adobe/s3mock
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: notes-local
+    ports:
+      - "9090:9090"
+
   app:
     build: .
     depends_on:

@@ -1,11 +1,15 @@
 package com.example.notes.storage;
 
+import java.net.URI;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3ClientBuilder;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Configuration
@@ -25,9 +29,16 @@ public class StorageConfig {
         }
         Region region = Region.of(props.region());
         log.info("S3 uploads enabled, bucket={} region={}", props.bucket(), region);
-        return new S3FileStorage(
-                S3Client.builder().region(region).build(),
-                S3Presigner.builder().region(region).build(),
-                props);
+        S3ClientBuilder client = S3Client.builder().region(region);
+        S3Presigner.Builder presigner = S3Presigner.builder().region(region);
+        if (props.customEndpoint()) {
+            // Local MinIO / LocalStack: fixed URL, bucket in the path (not the host name).
+            URI endpoint = URI.create(props.endpoint());
+            log.info("Using custom S3 endpoint {}", endpoint);
+            client.endpointOverride(endpoint).forcePathStyle(true);
+            presigner.endpointOverride(endpoint)
+                    .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build());
+        }
+        return new S3FileStorage(client.build(), presigner.build(), props);
     }
 }

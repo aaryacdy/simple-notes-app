@@ -6,11 +6,31 @@
   <title>Notes</title>
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="fx.css">
+  <link rel="stylesheet" href="splash.css">
 </head>
 <body>
   <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
   <!-- Plain HTML + CSS + JavaScript, served by Spring Boot from src/main/resources/static.
        No Node, no build step: it ships inside the same jar and costs nothing extra on AWS. -->
+  <!-- Welcome splash: covers the page until the visitor clicks anywhere (see splash.js). -->
+  <div id="splash" role="dialog" aria-label="Welcome" tabindex="-1">
+    <canvas aria-hidden="true"></canvas>
+    <div class="sp-orb o1" aria-hidden="true"><i></i></div>
+    <div class="sp-orb o2" aria-hidden="true"><i></i></div>
+    <div class="sp-orb o3" aria-hidden="true"><i></i></div>
+    <div class="sp-stage">
+      <div class="sp-logo" aria-hidden="true">
+        <span class="dot"></span><span class="dot d2"></span>
+        <div class="core">✎</div>
+      </div>
+      <p class="sp-eyebrow" id="sp-eyebrow">Hello ✦</p>
+      <h1 class="sp-title" id="sp-title" data-text="Welcome to my Page"></h1>
+      <p class="sp-sub">Capture ideas. <b>Learn the cloud.</b></p>
+      <p class="sp-term" aria-hidden="true"><span class="live"></span>AI core online <span class="sep">/</span> <span id="sp-term-text"></span><i class="caret"></i></p>
+      <button type="button" class="sp-cta"><span class="mouse" aria-hidden="true"></span>Click anywhere to enter</button>
+    </div>
+  </div>
+
   <header class="top">
     <nav class="nav" aria-label="Pages"><a href="/" class="active">Notes</a><a href="/tasks.html">Tasks</a></nav>
     <div class="brand">
@@ -91,6 +111,7 @@
   </footer>
 
   <script src="app.js"></script>
+  <script src="splash.js"></script>
   <script>
     // Cards glow where the pointer is (purely decorative).
     document.addEventListener("pointermove", (e) => {
