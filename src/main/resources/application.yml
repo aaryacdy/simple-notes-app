@@ -11,10 +11,11 @@ spring:
     name: notes-app
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/notes}
-#    username: ${DB_USERNAME:notes}
-#    password: ${DB_PASSWORD:notes12345}
+    # Same login as the PostgreSQL containers on EC2/ECS and in .env.example.
     username: ${DB_USERNAME:aaryachaudhary}
     password: ${DB_PASSWORD:localdev}
+#    username: ${DB_USERNAME:notes}
+#    password: ${DB_PASSWORD:notes12345}
     hikari:
       # Small pool: db.t4g.micro has little memory and few connections.
       maximum-pool-size: ${DB_POOL_SIZE:5}

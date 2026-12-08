@@ -8,6 +8,8 @@ services:
       POSTGRES_DB: notes
       POSTGRES_USER: aaryachaudhary
       POSTGRES_PASSWORD: ${DB_PASSWORD:-localdev}
+#      POSTGRES_USER: notes
+#      POSTGRES_PASSWORD: ${DB_PASSWORD:-notes}
     #      POSTGRES_PASSWORD:
     ports:
       - "5432:5432"
@@ -44,6 +46,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/notes
       DB_USERNAME: aaryachaudhary
       DB_PASSWORD: ${DB_PASSWORD:-localdev}
+#      DB_USERNAME: notes
+#      DB_PASSWORD: ${DB_PASSWORD:-notes}
       #      DB_PASSWORD:
       # Optional: test real S3 uploads from your laptop. Needs a bucket and your
       # AWS credentials; uncomment the lines below and the volume mount.

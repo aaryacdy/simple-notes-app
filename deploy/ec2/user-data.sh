@@ -25,6 +25,8 @@ chown -R notes:notes /opt/notes-app /var/log/notes-app
 cat > /etc/notes-app.env <<'ENV'
 AWS_REGION=us-east-1
 SSM_PREFIX=/notes-app
+DB_USERNAME=notes
+DB_PASSWORD=notes
 JAVA_OPTS=-Xms128m -Xmx320m -XX:+UseSerialGC -Xss512k
 ENV
 

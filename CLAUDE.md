@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A small notes REST API with optional S3 attachments (Java 25, Spring Boot 4.2, Hibernate 7, PostgreSQL 18, Gradle Kotlin DSL). It exists to **learn AWS cheaply**: `docs/AWS-LEARNING-GUIDE.md` deploys it stage by stage on a limited Free plan credit.
 
-Keep it cheap by design: default VPC, no NAT gateway, load balancer or interface VPC endpoints, smallest instance sizes, short log retention, and manual-only (`workflow_dispatch`) deploy workflows.
+Keep it cheap by design: default VPC, no NAT gateway, load balancer or interface VPC endpoints, smallest instance sizes, short log retention, and manual-only (`workflow_dispatch`) GitHub deploy workflows. The exception is Jenkins, which deploys every green `main` build (`scripts/ci-deploy.sh`).
 
 ## Commands
 
@@ -27,7 +27,9 @@ docker compose up --build                        # app + database in containers
 
 No linter or formatter is configured. `javac` runs with `-Xlint:deprecation` and `-Xlint:unchecked`.
 
-**Database login mismatch:** `application.yml` defaults `DB_USERNAME` to a personal local account with an empty password. The README, `.env.example`, `docker-compose.yml`, `user-data.sh` and the ECS task definition all assume `notes`/`notes`. Until they agree, using the compose database with `bootRun` needs `DB_USERNAME=notes DB_PASSWORD=notes`. The EC2 local container and the ECS sidecar rely on the defaults too. Gradle does not read `.env`.
+**Database login:** `application.yml` and `docker-compose.yml` default to a personal local account (`aaryachaudhary`/`localdev`), while the README, `.env.example` and the EC2/ECS databases use `notes`/`notes`. `user-data.sh` sets `DB_USERNAME`/`DB_PASSWORD` for this; the ECS task definition may still need them. Gradle does not read `.env`.
+
+**Browser tests** (`e2e/`, Playwright, needs Node only for testing): start the app, then `cd e2e && npm ci && npx playwright install chromium && BASE_URL=http://localhost:8050 npm test`. They cover the splash, notes, tasks and attachments (attachment tests skip unless uploads are enabled). For uploads without AWS: `docker compose --profile s3 up -d s3mock`, then run the app with `S3_ENDPOINT=http://localhost:9090 S3_BUCKET=notes-local AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local`. `scripts/smoke-test.sh <url>` checks every page and the API of a running app. CI runs both (`ci.yml` job `e2e`).
 
 ## Architecture
 
