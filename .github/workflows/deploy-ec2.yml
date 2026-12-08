@@ -5,6 +5,8 @@
 # Repository settings > Secrets and variables > Actions > Variables:
 #   AWS_DEPLOY_ROLE_ARN  arn:aws:iam::<account-id>:role/notes-github-deploy
 #   S3_BUCKET            your bucket name
+#   APP_URL              optional, e.g. http://<public-dns>:8050. When set, a smoke test runs after the
+#                        deploy (needs inbound port 8050 from GitHub, so only for a test instance).
 #
 # It only runs when you click "Run workflow", so a forgotten push never wakes anything up.
 name: Deploy to EC2
@@ -59,3 +61,7 @@ jobs:
           STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
             --query Status --output text)
           [ "$STATUS" = "Success" ]
+
+      - name: Smoke test the deployed app
+        if: ${{ vars.APP_URL != '' }}
+        run: ./scripts/smoke-test.sh "${{ vars.APP_URL }}"
