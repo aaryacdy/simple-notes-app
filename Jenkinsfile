@@ -1,23 +1,18 @@
-// Jenkins pipeline: build and test on every run; deploy to EC2 only when you ask for it
-// (Build with Parameters > DEPLOY_TO_EC2). Mirrors .github/workflows/ci.yml and deploy-ec2.yml.
+// Jenkins pipeline: source -> build jar -> test -> deploy to EC2.
+// Every branch and pull request is built and tested. A green build of `main` is deployed
+// automatically by scripts/ci-deploy.sh (upload, install, smoke test, roll back on failure).
 //
-// The Jenkins agent needs:
-//   - JDK 25
-//   - Docker, usable by the user that runs the agent (the tests use Testcontainers)
-//   - AWS CLI v2 and AWS credentials, for the deploy stage only. They come from the default
-//     credential chain, e.g. an instance role if Jenkins runs on EC2. Never put keys in this file.
-//     deploy/iam/github-deploy-policy.json lists permissions for GitHub's deploy role and is a
-//     starting point for the Jenkins identity.
-// Plugins: Pipeline, Git, JUnit and Timestamper (all in Jenkins' "suggested plugins").
+// Use a Multibranch Pipeline job: `branch 'main'` only works there.
+// The Jenkins agent needs JDK 25, Docker (the tests use Testcontainers) and AWS CLI v2.
+// Jenkins credentials (kind "Secret text"): aws-access-key-id and aws-secret-access-key, for an
+// IAM user that has only the permissions in deploy/iam/github-deploy-policy.json.
 //
-// Local setup with everything above except AWS: jenkins/docker-compose.yml, see docs/JENKINS-SETUP.md.
+// Local setup: jenkins/docker-compose.yml, see docs/JENKINS-SETUP.md.
 
 pipeline {
     agent any
 
     parameters {
-        booleanParam(name: 'DEPLOY_TO_EC2', defaultValue: false,
-                     description: 'After a successful build, deploy the jar to the EC2 instance tagged App=notes-app')
         string(name: 'S3_BUCKET', defaultValue: '', trim: true,
                description: 'Bucket for the release jar. Blank means notes-app-<account-id>')
     }
@@ -43,15 +38,23 @@ pipeline {
             }
         }
 
-        stage('Build and test') {
+        // "Source" is the "Declarative: Checkout SCM" stage that Jenkins adds by itself.
+        stage('Build jar') {
             steps {
-                sh './gradlew --no-daemon clean build'
+                sh './gradlew --no-daemon clean bootJar'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh './gradlew --no-daemon check'
             }
             post {
                 always {
                     junit testResults: 'build/test-results/test/*.xml', allowEmptyResults: true
                 }
                 success {
+                    // The jar that gets deployed: built once, never rebuilt later.
                     archiveArtifacts artifacts: 'build/libs/notes-app.jar', fingerprint: true
                 }
             }
@@ -67,48 +70,16 @@ pipeline {
         }
 
         stage('Deploy to EC2') {
-            when {
-                expression { params.DEPLOY_TO_EC2 }
-            }
+            // Runs only if every stage above passed.
+            when { branch 'main' }
             steps {
-                // Single quotes on purpose: the shell expands the variables, not Groovy,
-                // so a parameter value is never pasted into the script text.
-                sh '''
-                    set -eu
-
-                    BUCKET="${S3_BUCKET:-}"
-                    if [ -z "$BUCKET" ]; then
-                        ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-                        BUCKET="notes-app-$ACCOUNT_ID"
-                    fi
-                    # The name ends up in a command that runs as root on the instance.
-                    case "$BUCKET" in
-                        *[!a-z0-9.-]*) echo "Invalid bucket name"; exit 1 ;;
-                    esac
-
-                    INSTANCE_ID=$(aws ec2 describe-instances \
-                        --filters "Name=tag:App,Values=notes-app" "Name=instance-state-name,Values=running" \
-                        --query 'Reservations[0].Instances[0].InstanceId' --output text)
-                    if [ "$INSTANCE_ID" = "None" ]; then
-                        echo "No running instance tagged App=notes-app. Start it first."
-                        exit 1
-                    fi
-
-                    aws s3 cp build/libs/notes-app.jar "s3://$BUCKET/releases/notes-app.jar"
-
-                    CMD_ID=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
-                        --document-name AWS-RunShellScript \
-                        --parameters "commands=[\\"sudo /opt/notes-app/deploy.sh $BUCKET\\"]" \
-                        --query 'Command.CommandId' --output text)
-
-                    # The waiter fails on a failed command; show the output first, then check the status.
-                    aws ssm wait command-executed --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" || true
-                    aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
-                        --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}' --output yaml
-                    STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" \
-                        --query Status --output text)
-                    [ "$STATUS" = "Success" ]
-                '''
+                withCredentials([
+                    string(credentialsId: 'aws-access-key-id', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-access-key', variable: 'AWS_SECRET_ACCESS_KEY')
+                ]) {
+                    // Single quotes on purpose: the shell expands the variable, not Groovy.
+                    sh './scripts/ci-deploy.sh "${S3_BUCKET:-}"'
+                }
             }
         }
     }
